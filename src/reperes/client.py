@@ -98,11 +98,25 @@ class Reperes:
 
     # Contexte et réponses -------------------------------------------------------------------
 
-    def context(self, question: str, *, exploration: bool = False) -> Resultat:
-        """Contexte sourcé (doctrine, actualité, preuves, statistiques) d'une question ; l'appelant rédige."""
+    def context(self, question: str, *, exploration: bool = False, detail: str | None = None,
+                date: str | None = None, texte: bool = False) -> Resultat:
+        """Contexte sourcé (doctrine, actualité, preuves, statistiques) d'une question ; l'appelant rédige.
+
+        `detail` : `court` (point précis) ou `approfondi` (question composée, contrepoints, balayage
+        élargi, contexte plus long, à réserver à une analyse étendue) ; absent, le cas courant, REPERES
+        en juge. `date` : date de lecture `AAAA-MM-JJ`, `AAAA-MM` ou `AAAA`.
+        `texte` : le contexte rendu en texte, tel que le lit le modèle d'un hôte MCP, s'ajoute au JSON
+        (champ `text`).
+        """
         corps: dict[str, Any] = {"query": _question(question)}
         if exploration:
             corps["exploration"] = True
+        if detail:
+            corps["detail"] = detail
+        if date:
+            corps["date"] = date
+        if texte:
+            corps["format"] = "text"
         return self._post("/api/v1/context", corps)
 
     def precision(self, question: str) -> Resultat:

@@ -22,7 +22,7 @@ from typing import Any, Callable
 
 from .erreurs import ErreurReperes
 from .modeles import Modele
-from .outils import Outil
+from .outils import Outil, texte_pour_modele
 
 LIMITE_RESULTAT = 60_000  # caractères d'un résultat d'outil rendus au modèle (un résultat de simulation en fait ~25 000)
 
@@ -162,7 +162,7 @@ class Agent:
                 appels.append(t)
                 if self.trace:
                     self.trace(t)
-                contenu = json.dumps({"erreur": t.erreur} if t.erreur else t.resultat, ensure_ascii=False)
+                contenu = json.dumps({"erreur": t.erreur}, ensure_ascii=False) if t.erreur else texte_pour_modele(a.nom, t.resultat)
                 if len(contenu) > self.limite_resultat:
                     contenu = contenu[: self.limite_resultat] + "…(tronqué)"
                 self.messages.append({"role": "tool", "tool_call_id": a.id, "name": a.nom, "content": contenu})

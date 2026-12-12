@@ -186,6 +186,9 @@ def analyseur() -> argparse.ArgumentParser:
             p.add_argument("query", help="question, ou - pour la lire sur l'entrée standard")
             if commande == "context":
                 p.add_argument("--exploration", action="store_true", help="balayage documentaire élargi")
+                p.add_argument("--detail", choices=["court", "approfondi"], help="point précis ou question composée")
+                p.add_argument("--date", help="date de lecture AAAA-MM-JJ, AAAA-MM ou AAAA")
+                p.add_argument("--texte", action="store_true", help="avec le contexte rendu en texte (champ `text`)")
         elif commande == "source":
             p.add_argument("id", help="identifiant `sources[].id`")
             p.add_argument("--content", action="store_true", help="avec le texte du document")
@@ -266,7 +269,7 @@ def executer(client: Reperes, args: argparse.Namespace, parser: argparse.Argumen
         if not question:
             parser.error("La question est vide.")
         if c == "context":
-            return client.context(question, exploration=args.exploration)
+            return client.context(question, exploration=args.exploration, detail=args.detail, date=args.date, texte=args.texte)
         return client.precision(question) if c == "precision" else client.answer(question)
     if c == "valeur":
         cible = args.cible.strip()

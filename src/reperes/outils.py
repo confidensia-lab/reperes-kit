@@ -7,6 +7,7 @@ les arguments décrits par son schéma d'entrée, publié par REPERES et écrit 
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Callable
 
@@ -35,7 +36,10 @@ def executer_par_api(client: "Reperes", nom: str, arguments: dict[str, Any]) -> 
         question = a.get("query")
         if not isinstance(question, str):
             raise ErreurConfiguration("`query` requis.")
-        operation = {"reperes_context": client.context, "reperes_precision": client.precision, "reperes_answer": client.answer}[nom]
+        if nom == "reperes_context":
+            # Comme le connecteur MCP : le modèle lit le contexte rendu en texte (`texte_pour_modele`).
+            return dict(client.context(question, detail=a.get("detail"), date=a.get("date"), texte=True))
+        operation = {"reperes_precision": client.precision, "reperes_answer": client.answer}[nom]
         return dict(operation(question))
     if nom == "reperes_valeur":
         opts = {"territoire": a.get("territoire"), "coordonnees": a.get("coordonnees")}
@@ -64,6 +68,14 @@ def executer_par_api(client: "Reperes", nom: str, arguments: dict[str, Any]) -> 
     if nom == "reperes_autonomie":
         return dict(client.autonomie(a))
     raise ErreurConfiguration(f"Outil inconnu : {nom}.")
+
+
+def texte_pour_modele(nom: str, resultat: dict[str, Any]) -> str:
+    """Ce que lit le modèle d'un résultat d'outil : le texte rendu par REPERES pour `reperes_context`,
+    comme le connecteur MCP, sinon le JSON."""
+    if nom == "reperes_context" and isinstance(resultat.get("text"), str) and resultat["text"].strip():
+        return resultat["text"]
+    return json.dumps(resultat, ensure_ascii=False)
 
 
 def compatible(schema: Any, racine: dict[str, Any] | None = None, _vus: frozenset[str] = frozenset()) -> Any:

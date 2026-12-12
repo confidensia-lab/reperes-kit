@@ -13,7 +13,7 @@ from reperes.agent import Agent
 from reperes.connexion import ConnexionAPI, ConnexionCLI, outils
 from reperes.kits import KITS, creer_agent
 from reperes.modeles import AppelOutil, Tour, texte_de
-from reperes.outils import compatible, executer_par_api
+from reperes.outils import compatible, executer_par_api, texte_pour_modele
 
 from serveur import Gestionnaire, demarrer, programmer
 
@@ -77,6 +77,11 @@ class Outils(unittest.TestCase):
             ("POST", "/api/v1/context"),
         ])
         self.assertEqual(Gestionnaire.vues[3]["corps"], {"part_esat": {"pct_smic": 30}})
+        self.assertEqual(Gestionnaire.vues[5]["corps"], {"query": "Projet de service ?", "format": "text"})
+        executer_par_api(c, "reperes_context", {"query": "SMIC ?", "detail": "court", "date": "2025-06"})
+        self.assertEqual(Gestionnaire.vues[6]["corps"], {"query": "SMIC ?", "detail": "court", "date": "2025-06", "format": "text"})
+        self.assertEqual(texte_pour_modele("reperes_context", {"delivery": "context", "text": "# Contexte"}), "# Contexte")
+        self.assertEqual(texte_pour_modele("reperes_valeur", {"text": "x"}), '{"text": "x"}')
         with self.assertRaises(ErreurReperes):
             executer_par_api(c, "inconnu", {})
 
