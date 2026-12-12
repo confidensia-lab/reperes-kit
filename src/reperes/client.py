@@ -120,7 +120,7 @@ class Reperes:
         return self._post("/api/v1/context", corps)
 
     def precision(self, question: str) -> Resultat:
-        """Information ponctuelle et citation vérifiée, ou statut `not_found`, `depends`, `out_of_scope`."""
+        """Information ponctuelle et citation vérifiée, ou statut `not_found`, `depends`, `unverified`, `use_context`."""
         return self._post("/api/v1/precision", {"query": _question(question)})
 
     def answer(self, question: str) -> Resultat:
