@@ -125,7 +125,7 @@ class Outils(unittest.TestCase):
         with self.assertRaises(CreditsEpuises) as e:
             c.executer("reperes_context", {"query": "Question"})
         self.assertEqual((e.exception.credits_requis, e.exception.solde), (3, 0))
-        programmer((200, {"schema_version": "calcul.esat.v1", "statut": "erreur", "message": "date invalide"}))
+        programmer((200, {"schema_version": "calcul.esat.v2", "statut": "erreur", "message": "date invalide"}))
         self.assertEqual(c.executer("reperes_calcul", {"convention": "esat", "part_esat": {"pct_smic": 30}})["statut"], "erreur")
 
 

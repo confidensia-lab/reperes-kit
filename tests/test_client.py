@@ -62,7 +62,7 @@ class Client(unittest.TestCase):
         programmer((200, {"delivery": "context", "text": "# Contexte REPERES"}))
         self.client().context("SMIC ?", detail="court", date="2025-06", texte=True)
         self.assertEqual(Gestionnaire.vues[-1]["corps"], {"query": "SMIC ?", "detail": "court", "date": "2025-06", "format": "text"})
-        programmer((422, {"schema_version": "calcul.remuneration.v1", "statut": "erreur", "message": "emploi inconnu"}))
+        programmer((422, {"schema_version": "calcul.remuneration.v2", "statut": "erreur", "message": "emploi inconnu"}))
         r = self.client().remuneration({"convention": "ccn66", "emploi": "x"})
         self.assertEqual((r.statut_http, r["statut"]), (422, "erreur"))
 
@@ -104,14 +104,14 @@ class Client(unittest.TestCase):
         self.assertEqual(e.exception.attente, 7)
 
     def test_publics_sans_cle(self):
-        programmer((200, [{"nom": "calcul.esat.v1"}]))
+        programmer((200, [{"nom": "calcul.esat.v2"}]))
         with mock.patch.dict(os.environ, {}, clear=True):
             c = Reperes(base_url=self.url)
-            self.assertEqual(c.contrats(), [{"nom": "calcul.esat.v1"}])
+            self.assertEqual(c.contrats(), [{"nom": "calcul.esat.v2"}])
             programmer((200, {"title": "x"}))
-            c.schema("calcul.esat.v1")
+            c.schema("calcul.esat.v2")
             c.source("a b/c", contenu=True)
-            self.assertEqual([v["chemin"] for v in Gestionnaire.vues], ["/api/v1/schemas/calcul.esat.v1.json", "/sources/a%20b%2Fc/content"])
+            self.assertEqual([v["chemin"] for v in Gestionnaire.vues], ["/api/v1/schemas/calcul.esat.v2.json", "/sources/a%20b%2Fc/content"])
             self.assertTrue(all(v["auth"] is None for v in Gestionnaire.vues))
             with self.assertRaises(ErreurConfiguration):
                 c.context("Question")

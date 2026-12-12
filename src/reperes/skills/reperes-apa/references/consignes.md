@@ -55,6 +55,7 @@ Ces consignes viennent des fiches de terrain BMSE sur l'accompagnement à domici
   première, une seule question à la fois. Un montant `null` a son motif dans `indisponibles` : dis-le,
   ne le remplace pas.
 - Restitue les `signalements` du calcul (simulation non opposable, report d'heures, contrôles) et cite
-  les sources des valeurs utilisées (`valeurs[].source`).
+  la source de chaque ligne ; celle d'une valeur d'Étalon se lit par `reperes_valeur` avec son
+  identifiant (`valeurs[].parametre`).
 - Pour une règle, une démarche ou un délai, appelle `reperes_context` et cite les sources rendues ;
   n'invente aucune référence.

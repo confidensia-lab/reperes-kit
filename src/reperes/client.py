@@ -48,7 +48,7 @@ class Resultat(dict):
 
     @property
     def contrat(self) -> str | None:
-        """Contrat de la réponse (`schema_version`), ex. `calcul.esat.v1`."""
+        """Contrat de la réponse (`schema_version`), ex. `calcul.esat.v2`."""
         v = self.get("schema_version")
         return v if isinstance(v, str) else None
 
@@ -155,7 +155,7 @@ class Reperes:
     # Simulateurs -----------------------------------------------------------------------------
 
     def remuneration(self, profil: Mapping[str, Any]) -> Resultat:
-        """Simulation de rémunération CCN 66 ou CCN 51 (`calcul.remuneration.v1`)."""
+        """Simulation de rémunération CCN 66 ou CCN 51 (`calcul.remuneration.v2`)."""
         return self._post("/api/v1/calcul/remuneration", dict(profil), statuts_resultat=NON_COUVERT)
 
     def modeles(self) -> Resultat:
@@ -163,15 +163,15 @@ class Reperes:
         return self._get("/api/v1/calcul/modeles")
 
     def trajectoire(self, demande: Mapping[str, Any]) -> Resultat:
-        """Trajectoire d'une rémunération en euros courants et constants (`calcul.trajectoire.v1`)."""
+        """Trajectoire d'une rémunération en euros courants et constants (`calcul.trajectoire.v2`)."""
         return self._post("/api/v1/calcul/trajectoire", dict(demande), statuts_resultat=NON_COUVERT)
 
     def esat(self, demande: Mapping[str, Any]) -> Resultat:
-        """Rémunération garantie d'un travailleur d'ESAT (`calcul.esat.v1`)."""
+        """Rémunération garantie d'un travailleur d'ESAT (`calcul.esat.v2`)."""
         return self._post("/api/v1/calcul/esat", dict(demande), statuts_resultat=NON_COUVERT)
 
     def autonomie(self, scenario: Mapping[str, Any]) -> Resultat:
-        """Démonstrateur APA à domicile : plan d'aide et reste à charge d'un mois (`calcul.autonomie.v1`).
+        """Démonstrateur APA à domicile : plan d'aide et reste à charge d'un mois (`calcul.autonomie.v2`).
 
         Accepte un cas de référence (`{"entree": {...}}`) : son entrée est envoyée."""
         sc = scenario.get("entree") if isinstance(scenario.get("entree"), Mapping) else scenario
@@ -204,7 +204,7 @@ class Reperes:
         return list(r.corps.get("outils") or []) if isinstance(r.corps, dict) else []
 
     def schema(self, contrat: str) -> Resultat:
-        """Schéma JSON d'un contrat (`calcul.esat.v1`…)."""
+        """Schéma JSON d'un contrat (`calcul.esat.v2`…)."""
         return self._get(f"/api/v1/schemas/{quote(_identifiant(contrat), safe='')}.json", authentifie=False)
 
     # -----------------------------------------------------------------------------------------

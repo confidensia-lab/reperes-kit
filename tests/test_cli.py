@@ -67,7 +67,7 @@ class Commande(unittest.TestCase):
         code, out, _ = self.lancer("context", "Question")
         self.assertEqual(code, 3)
         self.assertIn("unavailable", out)
-        programmer((422, {"schema_version": "calcul.esat.v1", "statut": "erreur", "message": "date invalide"}))
+        programmer((422, {"schema_version": "calcul.esat.v2", "statut": "erreur", "message": "date invalide"}))
         code, out, _ = self.lancer("esat", "--part", "30")
         self.assertEqual(code, 3)
         self.assertEqual(json.loads(out)["statut"], "erreur")
@@ -91,12 +91,12 @@ class Commande(unittest.TestCase):
         self.assertEqual(self.lancer("valeur", "smic.horaire")[0], 3)
 
     def test_contrats_et_schema_publics(self):
-        programmer((200, [{"nom": "calcul.esat.v1"}]))
+        programmer((200, [{"nom": "calcul.esat.v2"}]))
         code, out, _ = self.lancer("contrats", cle=None)
-        self.assertEqual((code, json.loads(out)), (0, [{"nom": "calcul.esat.v1"}]))
+        self.assertEqual((code, json.loads(out)), (0, [{"nom": "calcul.esat.v2"}]))
         programmer((200, {"title": "x"}))
-        self.lancer("schema", "calcul.esat.v1", cle=None)
-        self.assertEqual(Gestionnaire.vues[-1]["chemin"], "/api/v1/schemas/calcul.esat.v1.json")
+        self.lancer("schema", "calcul.esat.v2", cle=None)
+        self.assertEqual(Gestionnaire.vues[-1]["chemin"], "/api/v1/schemas/calcul.esat.v2.json")
 
 
 def ns(**kw):

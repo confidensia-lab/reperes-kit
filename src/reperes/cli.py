@@ -15,7 +15,7 @@
     reperes esat --part 30
     reperes autonomie scenario.json --prix 32      (démonstrateur APA ; un cas de référence est accepté)
     reperes source <id> --content                  (public)
-    reperes contrats ; reperes schema calcul.esat.v1 ; reperes openapi   (publics)
+    reperes contrats ; reperes schema calcul.esat.v2 ; reperes openapi   (publics)
     reperes outils                                 (outils pour un modèle, publics)
     reperes outil reperes_valeur --arguments '{"id": "smic.horaire"}'
     reperes agent apa                              (conversation ; --message pour un seul tour)
@@ -65,7 +65,7 @@ def coordonnees(paires: list[str]) -> dict[str, str]:
 
 
 def profil_remuneration(args: argparse.Namespace) -> dict:
-    """Profil `calcul.remuneration.v1` depuis les options (un fichier `--profil` sert de base)."""
+    """Profil `calcul.remuneration.v2` depuis les options (un fichier `--profil` sert de base)."""
     profil: dict = {}
     if args.profil:
         try:
@@ -102,7 +102,7 @@ def profil_remuneration(args: argparse.Namespace) -> dict:
 
 
 def demande_trajectoire(args: argparse.Namespace) -> dict:
-    """Demande `calcul.trajectoire.v1` : profil des options (sans date), période, lecture, mois de
+    """Demande `calcul.trajectoire.v2` : profil des options (sans date), période, lecture, mois de
     référence des prix."""
     profil = profil_remuneration(args)
     profil.pop("date", None)
@@ -114,7 +114,7 @@ def demande_trajectoire(args: argparse.Namespace) -> dict:
 
 
 def demande_esat(args: argparse.Namespace) -> dict:
-    """Demande `calcul.esat.v1` : part de l'ESAT en % du SMIC ou en euros du mois."""
+    """Demande `calcul.esat.v2` : part de l'ESAT en % du SMIC ou en euros du mois."""
     if (args.part is None) == (args.euros is None):
         raise ErreurConfiguration("Part de l'ESAT : --part (en % du SMIC) ou --euros (par mois), l'un des deux.")
     d: dict = {"part_esat": {"pct_smic": args.part} if args.part is not None else {"mensuelle": args.euros}}
@@ -132,7 +132,7 @@ def demande_esat(args: argparse.Namespace) -> dict:
 
 
 def scenario_autonomie(args: argparse.Namespace) -> dict:
-    """Scénario `calcul.autonomie.v1` lu dans un fichier (ou `-` : entrée standard) ; les options
+    """Scénario `calcul.autonomie.v2` lu dans un fichier (ou `-` : entrée standard) ; les options
     modifient une hypothèse pour un rejeu."""
     try:
         if args.scenario == "-":
@@ -193,7 +193,7 @@ def analyseur() -> argparse.ArgumentParser:
             p.add_argument("id", help="identifiant `sources[].id`")
             p.add_argument("--content", action="store_true", help="avec le texte du document")
         elif commande == "schema":
-            p.add_argument("contrat", help="nom du contrat, ex. calcul.esat.v1")
+            p.add_argument("contrat", help="nom du contrat, ex. calcul.esat.v2")
         elif commande == "outil":
             p.add_argument("nom", help="nom de l'outil (voir `reperes outils`), ex. reperes_valeur")
             p.add_argument("--arguments", default="{}", help="arguments JSON, ou - pour les lire sur l'entrée standard")
